@@ -71,7 +71,7 @@ int wmain(int argc, wchar_t** argv) {
         fs::copy_file(fs::absolute(argv[1]), dir / "d3d11.dll", fs::copy_options::overwrite_existing);
         {
             std::ofstream ini(dir / "d3dx.ini");
-            ini << "[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\n"
+            ini << "[Loader]\ntarget = swapchain.exe\n[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\n"
                    "[Device]\nget_resolution_from = swap_chain\n"
                    "[Hunting]\nhunting = 0\n[Logging]\nlog_level = debug\nunbuffered = 1\nshow_warnings = 0\n"
                    "[Rendering]\ncache_shaders = 0\n";
@@ -84,7 +84,6 @@ int wmain(int argc, wchar_t** argv) {
         ComPtr<ID3D11Device> device; ComPtr<ID3D11DeviceContext> context; D3D_FEATURE_LEVEL level;
         check(create(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION, &device, &level, &context), "Create game device");
         ComPtr<IDXGIFactory2> factory; check(CreateDXGIFactory2(0, IID_PPV_ARGS(&factory)), "Create factory");
-        require(logHas(log, "Successfully installed IDXGIFactory2->CreateSwapChainForComposition hook"), "Composition hook was not installed");
         HWND game = makeWindow(800, 600); require(game != nullptr, "Game window");
         DXGI_SWAP_CHAIN_DESC1 desc = {}; desc.Width = 800; desc.Height = 600; desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM; desc.SampleDesc.Count = 1;
         desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; desc.BufferCount = 2; desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
@@ -135,6 +134,8 @@ int wmain(int argc, wchar_t** argv) {
         panel.join();
         if (fault) { std::ostringstream s; s << "IDCompositionVisual::SetContent faulted 0x" << std::hex << fault << (panelWrapped ? " on a wrapped swap chain" : ""); throw std::runtime_error(s.str()); }
         require(failure.empty(), failure);
+        // The runtime says so where it hands the swap chain back: in its hook log since upstream 1.4.0, in its own log before
+        require(logHas(dir / "com_log.txt", "left unwrapped") || logHas(log, "left unwrapped"), "The composition swap chain did not come through the runtime");
         require(lastResolution(log) == "800x600", "The panel changed the resolution to " + lastResolution(log));
         require(!panelWrapped, "The composition swap chain was wrapped");
 

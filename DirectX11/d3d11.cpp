@@ -57,6 +57,16 @@ static void ShowDebugInfo(ID3D11Device* origDevice)
 
 extern thread_local bool g_in_dxgi_runtime;
 
+// A software device is left unwrapped below, since no game renders on one. QAQR's offline probes
+// do: they run this DLL on WARP in a process of their own, and qaqr/build.ps1 sets this variable
+// around them so that their device is wrapped like a game's.
+static bool wrap_software_device()
+{
+	wchar_t value[2];
+
+	return GetEnvironmentVariableW(L"QAQR_WRAP_SOFTWARE_DEVICE", value, 2) == 1 && value[0] == L'1';
+}
+
 extern "C" HRESULT WINAPI D3D11CreateDevice(IDXGIAdapter *pAdapter, D3D_DRIVER_TYPE DriverType, HMODULE Software, UINT Flags, const D3D_FEATURE_LEVEL *pFeatureLevels, UINT FeatureLevels, UINT SDKVersion, ID3D11Device **ppDevice, D3D_FEATURE_LEVEL *pFeatureLevel, ID3D11DeviceContext **ppImmediateContext)
 {
 	if (g_in_dxgi_runtime)
@@ -210,12 +220,13 @@ extern "C" HRESULT WINAPI D3D11CreateDeviceAndSwapChain(IDXGIAdapter *pAdapter, 
 
 	// Create device proxy unless this is a software device (used by D2D for example)
 	HackerDevice* device_proxy = nullptr;
-	if (DriverType == D3D_DRIVER_TYPE_WARP || DriverType == D3D_DRIVER_TYPE_REFERENCE)
+	const bool software_allowed = wrap_software_device();
+	if (!software_allowed && (DriverType == D3D_DRIVER_TYPE_WARP || DriverType == D3D_DRIVER_TYPE_REFERENCE))
 	{
 		reshade::log::message(reshade::log::level::warning, "Skipping device because the driver type is 'D3D_DRIVER_TYPE_WARP' or 'D3D_DRIVER_TYPE_REFERENCE'.");
 	}
 	else if (DXGI_ADAPTER_DESC adapter_desc;
-		SUCCEEDED(adapter->GetDesc(&adapter_desc)) &&
+		!software_allowed && SUCCEEDED(adapter->GetDesc(&adapter_desc)) &&
 		adapter_desc.VendorId == 0x1414 /* Microsoft */ && adapter_desc.DeviceId == 0x8C /* Microsoft Basic Render Driver */)
 	{
 		reshade::log::message(reshade::log::level::warning, "Skipping device because it uses the Microsoft Basic Render Driver.");

@@ -153,7 +153,7 @@ int wmain(int argc, wchar_t **argv)
 
 		auto write_ini = [&](unsigned regex_value) {
 			std::ofstream ini(dir / "d3dx.ini", std::ios::trunc);
-			ini << "[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\n"
+			ini << "[Loader]\ntarget = reload.exe\n[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\n"
 			       "skip_early_includes_load = 0\nsettings_auto_save_interval = -1\n"
 			       "[Hunting]\nhunting = 0\nreload_config = no_modifiers VK_F10\n"
 			       "[Logging]\nlog_level = info\nunbuffered = 1\nshow_warnings = 0\n"

@@ -81,7 +81,7 @@ int wmain(int argc, wchar_t** argv) {
         unsigned long long hash=0;
         for(int i=4;i<12;i++)hash=(hash<<8)|bytes[i];
         std::ofstream ini(dir/"d3dx.ini");
-        ini << "[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\n"
+        ini << "[Loader]\ntarget = share.exe\n[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\n"
                // Read the mods' includes on the first config load already:
                "skip_early_includes_load = 0\n"
                "[Hunting]\nhunting = 0\n[Logging]\nlog_level = debug\nunbuffered = 1\nshow_warnings = 0\n"

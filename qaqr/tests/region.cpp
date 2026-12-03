@@ -76,7 +76,9 @@ int wmain(int argc, wchar_t** argv) {
         unsigned long long hash=0;
         for(int i=4;i<12;i++)hash=(hash<<8)|bytes[i];
         std::ofstream ini(dir/"d3dx.ini");
-        ini << R"INI([System]
+        ini << R"INI([Loader]
+target = region.exe
+[System]
 check_foreground_window = 0
 allow_check_interface = 1
 allow_create_device = 1

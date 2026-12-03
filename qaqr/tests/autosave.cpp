@@ -29,7 +29,7 @@ int wmain(int argc, wchar_t** argv) {
       require(!fs::exists(dir), "Use a fresh fixture directory outside the game");
       fs::create_directories(dir); fs::copy_file(dll, dir / "d3d11.dll");
       std::ofstream ini(dir / "d3dx.ini"), user(dir / "d3dx_user.ini");
-      ini << "namespace = QAQM\\Persist\\Benchmark\n[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\nsettings_auto_save_interval = 0\nclear_unknown_settings = 0\n[Hunting]\nhunting = 0\n[Logging]\nlog_level = warning\nshow_warnings = 0\n[Rendering]\nshader_hash = embedded\ncache_shaders = 0\n[Include]\ninclude = activity.ini\n[Constants]\nglobal persist $value = 0\nglobal $phase = 0\n";
+      ini << "namespace = QAQM\\Persist\\Benchmark\n[Loader]\ntarget = autosave.exe\n[System]\ncheck_foreground_window = 0\nallow_check_interface = 1\nallow_create_device = 1\nallow_platform_update = 1\nsettings_auto_save_interval = 0\nclear_unknown_settings = 0\n[Hunting]\nhunting = 0\n[Logging]\nlog_level = warning\nshow_warnings = 0\n[Rendering]\nshader_hash = embedded\ncache_shaders = 0\n[Include]\ninclude = activity.ini\n[Constants]\nglobal persist $value = 0\nglobal $phase = 0\n";
       user << "; Baseline\n[Constants]\n$\\qaqm\\persist\\benchmark\\value = 0\n$\\removed\\setting = 55\n";
       for (int i = 0; i < 150000; i++) {
         ini << "global persist $v" << i << " = 0\n";

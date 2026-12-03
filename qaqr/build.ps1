@@ -19,7 +19,7 @@ $taskSdk = Get-ChildItem -LiteralPath (Join-Path ${env:ProgramFiles(x86)} 'Windo
 if (!$taskSdk) { throw 'Windows 10 SDK is required' }
 New-Item -ItemType Directory -Path $taskWork -Force | Out-Null
 $taskEnvironment = @{}
-foreach ($name in @('GITHUB_ACTOR','GIT_AUTHOR_NAME','GIT_AUTHOR_EMAIL','GIT_COMMITTER_NAME','GIT_COMMITTER_EMAIL','CL')) { $taskEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
+foreach ($name in @('GITHUB_ACTOR','GIT_AUTHOR_NAME','GIT_AUTHOR_EMAIL','GIT_COMMITTER_NAME','GIT_COMMITTER_EMAIL','CL','QAQR_WRAP_SOFTWARE_DEVICE')) { $taskEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 try {
     $env:GITHUB_ACTOR = 'qaq-revival-publisher[bot]'
     $env:GIT_AUTHOR_NAME = $env:GITHUB_ACTOR
@@ -65,6 +65,8 @@ try {
                 & cl.exe /nologo /EHsc /std:c++17 /O2 /MT (Join-Path $PSScriptRoot 'tests/vkloader.cpp') /Fe:vkloader.exe /link d3d11.lib
                 if ($LASTEXITCODE -ne 0) { throw 'Vulkan loader probe build failed' }
             }
+            # The runtime leaves software devices unwrapped; the probes below run it on WARP
+            $env:QAQR_WRAP_SOFTWARE_DEVICE = '1'
             & ./initext.exe
             if ($LASTEXITCODE -ne 0) { throw 'Ini text decoding differs from the stream it replaced' }
             $taskDll = Join-Path $taskWork 'd3d11.dll'
