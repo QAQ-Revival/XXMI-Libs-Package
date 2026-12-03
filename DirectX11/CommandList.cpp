@@ -13846,9 +13846,6 @@ void ResourceCopyOperation::CopyResourceToResource(
 					goto out_release;
 				buf_src_size = desc.ByteWidth;
 			}
-		} else {
-			// QAQR compatibility: legacy REF views use the second argument as an end boundary.
-			buf_src_size = buf_dst_size;
 		}
 	}
 

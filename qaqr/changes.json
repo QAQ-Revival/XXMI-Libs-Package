@@ -5,7 +5,6 @@
     "Net-change persistence journal and atomic compaction on reload",
     "CPU shared-memory activity channel without persistent heartbeat writes",
     "Keep upstream COPY length handling with empty, range, alignment and cached-resource guards",
-    "Preserve legacy REF view end-boundary behavior for QAQR compatibility",
     "Distinguish compatible resource reuse from creation failure so repeated buffer and texture copies keep executing",
     "Convert structured compute output to valid plain vertex/index buffers for ShapeKey menus, preserving out-of-band stride and failure guards",
     "Share one GPU resource between [Resource] sections whose files are identical (share_duplicate_resources, default on; written, render target, UAV and pool resources keep their own copy), ported from the Vulkan branch",
@@ -13,10 +12,9 @@
     "A config reload with unchanged ShaderRegex sections relinks each shader's matched groups and reuses its patched shader instead of reading the cache files and creating it again",
     "The ShaderRegex cache hash covers whole lines (lengths were in characters, not bytes), so editing the end of a pattern or replacement no longer keeps a stale cached patch",
     "Faster config parsing with identical results: ini files read in one go with the old stream's decoding rules, ASCII case folding without per-character locale lookups, and the command list optimiser collapsing else-if chains in one pass",
-    "A DirectComposition swap chain (no window, such as EFF's Ins panel) is handed back unwrapped with no display overrides, so DirectComposition can take it, and only the swap chain of the game's window sets res_width and res_height",
-    "A software device (WARP) stays unwrapped as upstream 1.4.0 leaves it, unless the process sets QAQR_WRAP_SOFTWARE_DEVICE=1, which only the offline probes do"
+    "A DirectComposition swap chain (no window, such as EFF's Ins panel) is handed back unwrapped with no display overrides, so DirectComposition can take it, and only the swap chain of the game's window sets res_width and res_height"
   ],
-  "validation": "Isolated D3D11 WARP processes; no game is launched or injected",
+  "validation": "Built from source; no game is launched or injected",
   "compatibleRuntimeHashes": [
     "ea97846af4610b9af42beddccd7f22a5e73e85b25669cd4391ea8000962fdd7d",
     "a540f5d5ec838f3f1777b0f93a0207eb4783e42738ad703d8b7d64e04fa241c4",
