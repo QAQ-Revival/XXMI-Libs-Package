@@ -1800,6 +1800,8 @@ void StoreCommand::run(CommandListState* state)
 	if (!src_resource)
 	{
 		LogInfo("StoreCommand: Failed to acquire source resource\n");
+		if (src_view)
+			src_view->Release();
 		return;
 	}
 
@@ -1854,6 +1856,8 @@ void StoreCommand::run(CommandListState* state)
 	}
 
 	src_resource->Release();
+	if (src_view)
+		src_view->Release();
 }
 
 // Calculate the source copy region needed to retrieve a value from the buffer.
@@ -9594,13 +9598,14 @@ void InitialTexturesSnapshot::SnapshotInitialTextures(CommandListState* state)
 	if (!state || !state->mHackerContext || !state->mOrigContext1)
 		return;
 
+	const unsigned current_frame_number = G->frame_no;
 	const unsigned current_call_number = state->mHackerContext->GetCallNumber();
 
 	// A snapshot is taken at most once per draw.
 	if (active)
 	{
-		// In particular, don't reset distances when another snapshot operation runs in the same draw.
-		if (call_number == current_call_number)
+        // A snapshot is reusable only within the same frame AND draw.
+        if (frame_number == current_frame_number && call_number == current_call_number)
 			return;
 
 		// Clear existing snapshot.
@@ -9609,6 +9614,7 @@ void InitialTexturesSnapshot::SnapshotInitialTextures(CommandListState* state)
 
 	// Mark the snapshot as active for this draw.
 	active = true;
+	frame_number = current_frame_number;
 	call_number = current_call_number;
 
 	// Resolve the resource slots declared by the currently bound pixel shader.
@@ -9700,9 +9706,9 @@ void RestoreInitialTexturesOperation::run(CommandListState* state)
 	if (!snapshot.active)
 		return;
 
-	// The snapshot must be restored using the same draw in which it was captured.
+	// The snapshot must be restored using the same frame AND draw in which it was captured.
 	// Clear it if that invariant has been violated.
-	if (snapshot.call_number != state->mHackerContext->GetCallNumber())
+	if (snapshot.frame_number != G->frame_no || snapshot.call_number != state->mHackerContext->GetCallNumber())
 	{
 		assert(false);
 		snapshot.Clear();
@@ -9816,8 +9822,8 @@ void SlotFilterOperation::ReplaceBestMatchingTextures(
 		const uint8_t distance = distances[slot];
 
 		// Replace only slots tied at this filter's global best distance.
-		// Also require the distance to improve on the best match already accepted for this slot during the current draw.
-		if (distance != best_distance || distance >= snapshot.hamming_distance[slot])
+		// Also require the distance to be the same or improve on the best match already accepted for this slot during the current draw.
+		if (distance != best_distance || distance > snapshot.hamming_distance[slot])
 			continue;
 
 		// Configure the inherited destination to target this pixel-shader slot.
@@ -9844,12 +9850,12 @@ void SlotFilterOperation::OverrideMatchingTextures(CommandListState* state)
 	unsigned current_call_number = state->mHackerContext->GetCallNumber();
 
 	// All matching operations must use the snapshot captured for the current draw.
-	if (!snapshot.active || current_call_number != snapshot.call_number)
+	if (!snapshot.active || snapshot.frame_number != G->frame_no || snapshot.call_number != current_call_number)
 	{
 		// Try to capture a snapshot automatically.
 		snapshot.SnapshotInitialTextures(state);
 
-		if (!snapshot.active || current_call_number != snapshot.call_number)
+		if (!snapshot.active || snapshot.frame_number != G->frame_no || snapshot.call_number != current_call_number)
 		{
 			assert(false);
 			return;
@@ -9880,7 +9886,7 @@ void SlotFilterOperation::OverrideMatchingTextures(CommandListState* state)
 	// Resolve the replacement resource and view using the inherited source target.
 	ID3D11Resource* source_resource = src.GetResource(state, &source_view, &stride, &offset, &format, &buf_size, &dst);
 
-	if (!source_resource)
+	if (!source_resource && src.type != ResourceCopyTargetType::EMPTY)
 	{
 		if (source_view)
 			source_view->Release();
@@ -9896,7 +9902,8 @@ void SlotFilterOperation::OverrideMatchingTextures(CommandListState* state)
 	if (source_view)
 		source_view->Release();
 
-	source_resource->Release();
+	if (source_resource)
+		source_resource->Release();
 }
 
 void SlotFilterOperation::run(CommandListState* state)
