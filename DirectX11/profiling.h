@@ -39,6 +39,8 @@ namespace Profiling {
 		overhead->cpu.QuadPart += end_time.QuadPart - state->start_time.QuadPart;
 	}
 
+	extern Mode mode;
+
 	template<class T>
 	static inline typename T::iterator lookup_map(T &map, typename T::key_type key, Profiling::Overhead *overhead)
 	{
@@ -61,7 +63,6 @@ namespace Profiling {
 	void update_cto_warning(bool warn);
 	void clear();
 
-	extern Mode mode;
 	extern Overhead present_overhead;
 	extern Overhead overlay_overhead;
 	extern Overhead draw_overhead;
@@ -96,6 +97,10 @@ namespace Profiling {
 	extern unsigned msaa_resolutions;
 	extern unsigned buffer_region_copies;
 	extern unsigned views_cleared;
+	extern unsigned shader_resource_bind_calls;
+	extern unsigned shader_resource_slots_bound;
+	extern unsigned constant_buffer_bind_calls;
+	extern unsigned constant_buffer_slots_bound;
 	extern unsigned resources_created;
 	extern unsigned resources_shared;
 	extern unsigned resources_retained;

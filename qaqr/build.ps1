@@ -45,7 +45,7 @@ try {
             & cl.exe /nologo /EHsc /std:c++17 /O2 /MT (Join-Path $PSScriptRoot 'tests/initext.cpp') /Fe:initext.exe
             if ($LASTEXITCODE -ne 0) { throw 'Ini text probe build failed' }
             & ./initext.exe
-            if ($LASTEXITCODE -ne 0) { throw 'Ini text decoding differs from the stream it replaced' }
+            if ($LASTEXITCODE -ne 0) { throw 'INI line splitting differs from the reference stream' }
         } finally { Pop-Location }
     }
     $taskHash = [Security.Cryptography.SHA256]::Create()
